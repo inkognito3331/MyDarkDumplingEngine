@@ -1,3 +1,4 @@
+//временный, позже будет переписан
 #include "../Engine/Core/Window.h"
 #include <iostream>
 
@@ -5,8 +6,8 @@ using namespace MyEngine;
 
 int main() {
     try {
-        // 1. Создаём окно 1280x720
-        Window window(1280, 720, "MyDarkDumplingEngine - Тест окна");
+        // 1. Создаём окно 800x600
+        Window window(800, 600, "MyDarkDumplingEngine - Тест окна");
 
         std::cout << "Окно создано! Нажми ESC или крестик для выхода." << std::endl;
 
