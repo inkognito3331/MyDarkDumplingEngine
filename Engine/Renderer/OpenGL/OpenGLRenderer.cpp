@@ -1,4 +1,4 @@
-#include "OpenGLRender.h"
+#include "OpenGLRenderer.h"
 #include <iostream>
 #include <fstream>
 #include <sstream>
@@ -6,119 +6,131 @@
 
 namespace MyEngine {
 
-	void OpenGLRender::init(Window* window) {
-		m_window = window;
-		initOpenGL();
-		compileShaders();
-		createTriangle();
-		std::cout << "OpenGL Render initialized" << std::endl;
-	}
+    void OpenGLRenderer::init(Window* window) {
+        m_window = window;
+        initOpenGL();
+        compileShaders();
+        createTriangle();
+        std::cout << "OpenGL Renderer initialized" << std::endl;
+    }
 
-	void OpenGLRender::shutdown() {
-		glDeleteVertexArrays(1, &m_vao);
-		glDeleteVertexBuffers(1, &m_vbo);
-		glDeleteProgram(m_shaderProgram);
-		std::cout << "OpenGL Render shutdown" << std:endl;
-	}
+    void OpenGLRenderer::shutdown() {
+        glDeleteVertexArrays(1, &m_vao);
+        glDeleteBuffers(1, &m_vbo);
+        glDeleteProgram(m_shaderProgram);
+        std::cout << "OpenGL Renderer shutdown" << std::endl;
+    }
 
-	void OpenGLRenderer::initOpenGL() {
-		glewExperimental + GL_TRUE;
-		GLenum err = glewInit();
-		if (err != GLEW_OK) {
-			throw std::runtime_error("Failed to initialize GLEW" + std:string((const char*)glewGetErrorString(err)));
-		}
-		std::cout << "OpenGL version: " << glGetString(GL_VERSION) << std::endl;
-	}
+    void OpenGLRenderer::initOpenGL() {
+        glewExperimental = GL_TRUE;
+        GLenum err = glewInit();
+        if (err != GLEW_OK) {
+            throw std::runtime_error("Failed to initialize GLEW: " + std::string((const char*)glewGetErrorString(err)));
+        }
+        std::cout << "OpenGL version: " << glGetString(GL_VERSION) << std::endl;
+    }
 
-	void OpenGLRenderer::compileShaders() {
-		auto readShader = [](const std::string& path) {
-			std::ifstream file(path);
-			if (!file.is_open()) {
-				throw std::runtime_error("Failed to open shader: " + path);
-			}
-			std::stringstream ss;
-			ss << file.rdbuf();
-			return ss.str();
-			}:
-		std::string vertexSrc = readShader("../Shaders/basic.vert");
-		std::string fragmentSrc = readShader("../Shaders/basic.frag");
+    void OpenGLRenderer::compileShaders() {
+        auto readShader = [](const std::string& path) {
+            std::ifstream file(path);
+            if (!file.is_open()) {
+                throw std::runtime_error("Failed to open shader: " + path);
+            }
+            std::stringstream ss;
+            ss << file.rdbuf();
+            return ss.str();
+            };
 
-		GLunit vertexShader = glCreateShader(GL_VERTEX_SHADER);
-		const char* vSrc = vertexSrc.c_str();
-		glShaderSource(vertexShader, 1, &vSrc, nullptr);
-		glCompileShader(vertexShader);
+        std::string vertexSrc = readShader("../Shaders/basic.vert");
+        std::string fragmentSrc = readShader("../Shaders/basic.frag");
 
-		GLint success;
-		glGetShaderiv(vertexShader, GL_COMPILE_STATUS, &success);
-		if (!success) {
-			char log[512]; glGetShaderInfoLog(fragmentShader, 512, nullptr, log);
-			throw std::runtime_error("Vertex shader error: " + std::string(log));
-		}
+        GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
+        const char* vSrc = vertexSrc.c_str();
+        glShaderSource(vertexShader, 1, &vSrc, nullptr);
+        glCompileShader(vertexShader);
 
-		GLunit fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-		const char* sSrc = fragmentSrc.c_str();
-		glShaderSource(fragmentShader, 1, &fSrc, nullptr);
-		glCompileShader(fragmentShader);
+        GLint success;
+        glGetShaderiv(vertexShader, GL_COMPILE_STATUS, &success);
+        if (!success) {
+            char log[512]; glGetShaderInfoLog(vertexShader, 512, nullptr, log);
+            throw std::runtime_error("Vertex shader error: " + std::string(log));
+        }
 
-		glGetShaderiv(fragmentShader, GL_COMPILE_STATUS, &success);
-		if (!success) {
-			char log[512]; glGetShaderInfoLog(m_shaderProgram, 512, nullptr, log);
-			throw std::runtime_error("Program link error: " + std::string(log));
-		}
+        GLuint fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
+        const char* fSrc = fragmentSrc.c_str();
+        glShaderSource(fragmentShader, 1, &fSrc, nullptr);
+        glCompileShader(fragmentShader);
 
-		glDeleteShader(vertexShader);
-		glDeleteShader(fragmentShader);
-	}
+        glGetShaderiv(fragmentShader, GL_COMPILE_STATUS, &success);
+        if (!success) {
+            char log[512]; glGetShaderInfoLog(fragmentShader, 512, nullptr, log);
+            throw std::runtime_error("Fragment shader error: " + std::string(log));
+        }
 
-	void OpenGLRenderer::createTriangle() {
-		float vertices[] = {
-			-0.5f, -0.5f, 0.0f,  1.0f, 0.0f, 0.0f,
-			-0.5f, -0.5f, 0.0f,  0.0f, 1.0f, 0.0f,
-			 0.0f,  0,5f, 0.0f,  0.0f, 0.0f, 1.0f
-		};
+        m_shaderProgram = glCreateProgram();
+        glAttachShader(m_shaderProgram, vertexShader);
+        glAttachShader(m_shaderProgram, fragmentShader);
+        glLinkProgram(m_shaderProgram);
 
-		glGenVertexArrays(1, &m_vao);
-		glBindVertexArray(m_vao);
+        glGetProgramiv(m_shaderProgram, GL_LINK_STATUS, &success);
+        if (!success) {
+            char log[512]; glGetProgramInfoLog(m_shaderProgram, 512, nullptr, log);
+            throw std::runtime_error("Program link error: " + std::string(log));
+        }
 
-		glGenBuffers(1, &m_vbo);
-		glBindBuffer(GL_ARRAY_BUFFER, m_vbo);
-		glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+        glDeleteShader(vertexShader);
+        glDeleteShader(fragmentShader);
+    }
 
-		glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
-		glEnableVertexAttribArray(0);
+    void OpenGLRenderer::createTriangle() {
+        float vertices[] = {
+            -0.5f, -0.5f, 0.0f,  1.0f, 0.0f, 0.0f,
+             0.5f, -0.5f, 0.0f,  0.0f, 1.0f, 0.0f,
+             0.0f,  0.5f, 0.0f,  0.0f, 0.0f, 1.0f
+        };
 
-		glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3 * sizeof(float)));
-		glEnableVertexAttribArray(1);
+        glGenVertexArrays(1, &m_vao);
+        glBindVertexArray(m_vao);
 
-		glBindVertexArray(0);
-	}
+        glGenBuffers(1, &m_vbo);
+        glBindBuffer(GL_ARRAY_BUFFER, m_vbo);
+        glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
 
-	void OpenGLRenderer::beginFrame() {
+        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
+        glEnableVertexAttribArray(0);
 
-	}
+        glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3 * sizeof(float)));
+        glEnableVertexAttribArray(1);
 
-	void OpenGLRenderer::endFrame() {
-		w_window->swapBuffers();
-	}
+        glBindVertexArray(0);
+    }
 
-	void OpenGLRenderer::clear(float r, float g, float b, float a) {
-		glClearColor(r, g, b, a);
-		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    void OpenGLRenderer::beginFrame() {
+    }
 
-		glUseProgram(m_shaderProgram);
-		glBindVertexArray(m_vao);
-		glDrawArrays(GL_TRIANGLES, 0, 3);
-		glBindVertexArray(0);
-	}
+    void OpenGLRenderer::endFrame() {
+        m_window->swapBuffers();
+    }
 
-	std::unique_ptr<IRenderer> IRenderer:create(RenderAPI api) {
-		switch (api) {
-		case RenderAPI::OpenGL:
-			return std::make_unique<OpenGLRenderer>();
-		case RenderAPI::Vulkan:
-			throw std::runtime_error("Vulkan not implemented");
-		default:
-			throw std::runtime_error("Unknown API");
-		}
-	}
-} //namespace MyEngine
+    void OpenGLRenderer::clear(float r, float g, float b, float a) {
+        glClearColor(r, g, b, a);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+        glUseProgram(m_shaderProgram);
+        glBindVertexArray(m_vao);
+        glDrawArrays(GL_TRIANGLES, 0, 3);
+        glBindVertexArray(0);
+    }
+
+    std::unique_ptr<IRenderer> IRenderer::create(RenderAPI api) {
+        switch (api) {
+        case RenderAPI::OpenGL:
+            return std::make_unique<OpenGLRenderer>();
+        case RenderAPI::Vulkan:
+            throw std::runtime_error("Vulkan not implemented");
+        default:
+            throw std::runtime_error("Unknown API");
+        }
+    }
+
+} // namespace MyEngine
