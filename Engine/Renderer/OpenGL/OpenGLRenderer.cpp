@@ -53,8 +53,8 @@ namespace MyEngine {
             return content;
             };
 
-        std::string vertexSrc = readShader("E:/MyDarkDumplingEngine/Shaders/basic.vert");
-        std::string fragmentSrc = readShader("E:/MyDarkDumplingEngine/Shaders/basic.frag");
+        std::string vertexSrc = readShader("../Shaders/basic.vert");
+        std::string fragmentSrc = readShader("../Shaders/basic.frag");
 
         // Vertex shader
         GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
