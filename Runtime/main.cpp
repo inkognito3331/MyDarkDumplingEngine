@@ -1,32 +1,35 @@
-//временный, позже будет переписан
 #include "../Engine/Core/Window.h"
+#include "../Engine/Renderer/IRenderer.h"
 #include <iostream>
 
 using namespace MyEngine;
 
 int main() {
     try {
-        // 1. Создаём окно 800x600
-        Window window(800, 600, "MyDarkDumplingEngine - Тест окна");
+        // спавн окошка в 800x600 пикселёнОчек
+        Window window(800, 600, "MyDarkDumplingEngine: beta_alpha");
+        auto renderer = IRenderer::create(RenderAPI::OpenGL);
+        renderer->init(&window);
 
-        std::cout << "Окно создано! Нажми ESC или крестик для выхода." << std::endl;
+        std::cout << "Window created. Press ESC to exit" << std::endl;
 
-        // 2. Главный цикл
+        // да будэ действие и рендер
         while (window.isOpen()) {
-            // Опрос событий (нажатия клавиш)
             window.pollEvents();
-
-            // Пока рендерера нет, просто меняем буферы, чтобы экран не завис
-            window.swapBuffers();
+            renderer->beginFrame();
+            renderer->clear(0.7f, 0.5f, 0.2f, 1.0f);
+            renderer->endFrame();
         }
 
-        std::cout << "Окно закрыто. Программа завершена." << std::endl;
+        renderer->shutdown();
+
+        std::cout << "Window closed. sps za vnimanie" << std::endl;
 
     }
     catch (const std::exception& e) {
-        std::cerr << "КРИТИЧЕСКАЯ ОШИБКА: " << e.what() << std::endl;
-        return 1; // Возвращаем 1 (ошибка), если что-то пошло не так
+        std::cerr << "pizdec (error): " << e.what() << std::endl;
+        return 1; // верни 1 (ошибка), если что-то пошло по пизде
     }
 
-    return 0; // Возвращаем 0 (успех)
+    return 0; // верни 0 (повезло повезло)
 }

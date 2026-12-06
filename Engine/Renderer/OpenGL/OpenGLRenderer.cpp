@@ -32,18 +32,31 @@ namespace MyEngine {
 
     void OpenGLRenderer::compileShaders() {
         auto readShader = [](const std::string& path) {
+            std::cout << "Trying to open: " << path << std::endl;
+
             std::ifstream file(path);
             if (!file.is_open()) {
-                throw std::runtime_error("Failed to open shader: " + path);
+                // Попробуем абсолютный путь
+                std::string altPath = "E:/MyDarkDumplingEngine/" + path;
+                std::cout << "Trying alt path: " << altPath << std::endl;
+                file.open(altPath);
+                if (!file.is_open()) {
+                    throw std::runtime_error("Failed to open shader: " + path);
+                }
             }
+
             std::stringstream ss;
             ss << file.rdbuf();
-            return ss.str();
+            std::string content = ss.str();
+            std::cout << "Shader loaded, size: " << content.size() << " bytes" << std::endl;
+            std::cout << "Content preview: " << content.substr(0, 50) << std::endl;
+            return content;
             };
 
-        std::string vertexSrc = readShader("../Shaders/basic.vert");
-        std::string fragmentSrc = readShader("../Shaders/basic.frag");
+        std::string vertexSrc = readShader("E:/MyDarkDumplingEngine/Shaders/basic.vert");
+        std::string fragmentSrc = readShader("E:/MyDarkDumplingEngine/Shaders/basic.frag");
 
+        // Vertex shader
         GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
         const char* vSrc = vertexSrc.c_str();
         glShaderSource(vertexShader, 1, &vSrc, nullptr);
@@ -52,10 +65,13 @@ namespace MyEngine {
         GLint success;
         glGetShaderiv(vertexShader, GL_COMPILE_STATUS, &success);
         if (!success) {
-            char log[512]; glGetShaderInfoLog(vertexShader, 512, nullptr, log);
-            throw std::runtime_error("Vertex shader error: " + std::string(log));
+            char log[512];
+            glGetShaderInfoLog(vertexShader, 512, nullptr, log);
+            throw std::runtime_error("Vertex shader compile error: " + std::string(log));
         }
+        std::cout << "Vertex shader compiled OK" << std::endl;
 
+        // Fragment shader
         GLuint fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
         const char* fSrc = fragmentSrc.c_str();
         glShaderSource(fragmentShader, 1, &fSrc, nullptr);
@@ -63,10 +79,13 @@ namespace MyEngine {
 
         glGetShaderiv(fragmentShader, GL_COMPILE_STATUS, &success);
         if (!success) {
-            char log[512]; glGetShaderInfoLog(fragmentShader, 512, nullptr, log);
-            throw std::runtime_error("Fragment shader error: " + std::string(log));
+            char log[512];
+            glGetShaderInfoLog(fragmentShader, 512, nullptr, log);
+            throw std::runtime_error("Fragment shader compile error: " + std::string(log));
         }
+        std::cout << "Fragment shader compiled OK" << std::endl;
 
+        // Link
         m_shaderProgram = glCreateProgram();
         glAttachShader(m_shaderProgram, vertexShader);
         glAttachShader(m_shaderProgram, fragmentShader);
@@ -74,9 +93,11 @@ namespace MyEngine {
 
         glGetProgramiv(m_shaderProgram, GL_LINK_STATUS, &success);
         if (!success) {
-            char log[512]; glGetProgramInfoLog(m_shaderProgram, 512, nullptr, log);
+            char log[512];
+            glGetProgramInfoLog(m_shaderProgram, 512, nullptr, log);
             throw std::runtime_error("Program link error: " + std::string(log));
         }
+        std::cout << "Program linked OK" << std::endl;
 
         glDeleteShader(vertexShader);
         glDeleteShader(fragmentShader);
