@@ -28,10 +28,17 @@ namespace MyEngine {
         // ¬озвращает указатель на SDL-окно
         SDL_Window* getSDLWindow() const { return m_window; }
 
+        bool isMouseCaptured() const { return m_mouseCaptured; }
+        float getMouseX() const { return m_mouseX; }
+        float getMouseY() const { return m_mouseY; }
+        bool isKeyPressed(int key) const;
+
     private:
         SDL_Window* m_window = nullptr;      //указатель на SDL-окно
         SDL_GLContext m_glContext = nullptr; //контекст опенгл
         bool m_isOpen = true;                //флаг открыто ли окошко
+        bool m_mouseCaptured = false;
+        float m_mouseX = 0.0f, m_mouseY = 0.0f;
     };
 
 } // namespace MyEngine

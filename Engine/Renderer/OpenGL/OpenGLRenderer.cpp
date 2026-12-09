@@ -1,4 +1,5 @@
 #include "OpenGLRenderer.h"
+#include <glm/gtc/type_ptr.hpp>
 #include <iostream>
 #include <fstream>
 #include <sstream>
@@ -9,6 +10,7 @@ namespace MyEngine {
     void OpenGLRenderer::init(Window* window) {
         m_window = window;
         initOpenGL();
+        m_camera = std::make_unique<Camera>(glm::vec3(0.0f, 0.0f, 3.0f));
         compileShaders();
         createTriangle();
         std::cout << "OpenGL Renderer initialized" << std::endl;
@@ -105,9 +107,9 @@ namespace MyEngine {
 
     void OpenGLRenderer::createTriangle() {
         float vertices[] = {
-            -0.5f, -0.5f, 0.0f,  1.0f, 0.0f, 0.0f,
-             0.5f, -0.5f, 0.0f,  0.0f, 1.0f, 0.0f,
-             0.0f,  0.5f, 0.0f,  0.0f, 0.0f, 1.0f
+            -0.5f, -0.5f, -3.0f,  1.0f, 0.0f, 0.0f,
+             0.5f, -0.5f, -3.0f,  0.0f, 1.0f, 0.0f,
+             0.0f,  0.5f, -3.0f,  0.0f, 0.0f, 1.0f
         };
 
         glGenVertexArrays(1, &m_vao);
@@ -138,6 +140,19 @@ namespace MyEngine {
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         glUseProgram(m_shaderProgram);
+
+        GLint modelLoc = glGetUniformLocation(m_shaderProgram, "model");
+        GLint viewLoc = glGetUniformLocation(m_shaderProgram, "view");
+        GLint projLoc = glGetUniformLocation(m_shaderProgram, "projection");
+
+        glm::mat4 model = glm::mat4(1.0f);
+        glm::mat4 view = m_camera->getViewMatrix();
+        glm::mat4 projection = m_camera->getProjectionMatrix();
+
+        glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
+        glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(view));
+        glUniformMatrix4fv(projLoc, 1, GL_FALSE, glm::value_ptr(projection));
+
         glBindVertexArray(m_vao);
         glDrawArrays(GL_TRIANGLES, 0, 3);
         glBindVertexArray(0);

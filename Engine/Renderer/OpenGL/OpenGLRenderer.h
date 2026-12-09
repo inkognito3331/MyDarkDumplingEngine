@@ -2,6 +2,7 @@
 #include "../../Core/Window.h"
 #include <GL/glew.h>
 #include <memory>
+#include "../Camera.h"
 
 namespace MyEngine {
 
@@ -34,6 +35,8 @@ namespace MyEngine {
         void endFrame() override;
 
         void clear(float r, float g, float b, float a) override;
+        
+        Camera* getCamera() { return m_camera.get(); }
 
     private:
         Window* m_window = nullptr;
@@ -44,6 +47,7 @@ namespace MyEngine {
         void initOpenGL();
         void compileShaders();
         void createTriangle();
+        std::unique_ptr<Camera> m_camera;
     };
 
 } // namespace MyEngine

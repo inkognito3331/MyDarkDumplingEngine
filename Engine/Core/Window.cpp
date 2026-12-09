@@ -57,6 +57,12 @@ namespace MyEngine {
 		return m_isOpen;
 	}
 
+	bool Window::isKeyPressed(int key) const {
+		const bool* state = SDL_GetKeyboardState(nullptr);
+		if (!state) return false;
+		return state[key];
+	}
+
 	//опрашиваем sdl на события (закрытие окна, нажатие escape)
 	void Window::pollEvents() {
 		SDL_Event event;
@@ -68,6 +74,18 @@ namespace MyEngine {
 				if (event.key.key == SDLK_ESCAPE) {
 					m_isOpen = false;
 				}
+			}
+			if (event.type == SDL_EVENT_MOUSE_MOTION) {
+				m_mouseX = event.motion.x;
+				m_mouseY = event.motion.y;
+			}
+			if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
+				m_mouseCaptured = true;
+				SDL_SetWindowRelativeMouseMode(m_window, true);
+			}
+			if (event.type == SDL_EVENT_MOUSE_BUTTON_UP) {
+				m_mouseCaptured = false;
+				SDL_SetWindowRelativeMouseMode(m_window, false);
 			}
 		}
 	}
